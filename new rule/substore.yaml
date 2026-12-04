@@ -1,7 +1,10 @@
 # ============================================================
-# Subconverter 基础配置模板（base.yaml）
-# 配套 config.ini 使用：请将本文件托管至 GitHub / Gist / 个人服务器，
-# 然后把直链填入 config.ini 顶部的 `clash_rule_base=` 中。
+# Subconverter 基础配置模板（substore.yaml）
+# 配套 fwsy.ini 使用：请将本文件上传替换你 GitHub 仓库的
+# `new rule/substore.yaml`，并确保 fwsy.ini 顶部的
+# `clash_rule_base=` 指向本文件直链。
+# 注意：rule-providers 采用展开写法（不使用 YAML 锚点），
+# 避免 Subconverter 的 yaml-cpp 重新序列化时破坏锚点引用。
 # ============================================================
 
 # 基础配置
@@ -129,11 +132,11 @@ dns:
   fake-ip-filter:
     - geoip:true
     - geoip-code:CN
-    # 注意：Subconverter 转换后的配置不含 rule-providers，
-    # 原配置中的 rule-set:Direct/Private/China/erp 已注释，避免 Mihomo 启动报 rule-set 不存在
+    # 已在下方 rule-providers 定义 Private 与 China，可正常启用
+    - rule-set:Private
+    - rule-set:China
+    # 以下两项未在 rule-providers 中定义，保持注释
     # - rule-set:Direct
-    # - rule-set:Private
-    # - rule-set:China
     # - rule-set:erp
     - +.mzmcs.cc
     - "*.lan"
@@ -239,3 +242,54 @@ dns:
     - "+.market.xiaomi.com"
     - "+.push.apple.com"
     - beiyong.dynuddns.net
+
+# 规则集（Mihomo 原生加载，不展开文本行，由 Subconverter 原样保留）
+rule-providers:
+  AdobeBlock:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://raw.githubusercontent.com/ignaciocastro/a-dove-is-dumb/refs/heads/main/clash.yaml
+  Private:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/domain/Private.mrs
+  PrivateIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/ip/Private.mrs
+  AppleCN:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/domain/AppleCN.mrs
+  Proxy:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/domain/Proxy.mrs
+  ProxyIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/ip/Proxy.mrs
+  China:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/domain/China.mrs
+  ChinaIP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/666OS/rules/release/mihomo/ip/China.mrs
